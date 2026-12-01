@@ -15,12 +15,9 @@
     },
     "plugins": [
       "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#208AEF"
-        }
-      ]
+      {
+        "root": "src/app"
+      }
     ],
     "experiments": {
       "typedRoutes": true,
