@@ -14,10 +14,7 @@
       "output": "server"
     },
     "plugins": [
-      "expo-router",
-      {
-        "root": "src/app"
-      }
+      "expo-router"
     ],
     "experiments": {
       "typedRoutes": true,

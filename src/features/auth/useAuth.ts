@@ -2,6 +2,7 @@ import { auth } from "@/services/firebase/config";
 import { createUserWithEmailAndPassword, signOut as fbSignOut, signInWithEmailAndPassword } from "firebase/auth";
 import { useCallback, useState } from "react";
 
+// Fire base Errors
 function mapFirebaseError(code: string):string{
     switch (code) {
        case "auth/invalid-email":
@@ -27,6 +28,7 @@ export function useAuthActions() {
     const [loading , setLoading] = useState(false);
     const [error, setError] = useState(<string | null>(null))
 
+// Sign In with Email and Password
     const signIn = useCallback(async(email: string , password:string)=>{
         setLoading(true)
         setError(null)
@@ -42,8 +44,7 @@ export function useAuthActions() {
         }
     }, [])
 
-
-
+// Create User with Email and Password
     const signUp = useCallback(async(email:string, password:string)=>{
         setLoading(true)
         setError(null)
@@ -59,14 +60,16 @@ export function useAuthActions() {
         }
     },[])
 
-
+// SignOut in firebase
     const signOut = useCallback( async () =>{
         await fbSignOut(auth)
     },[])
 
+// Clear error
     const clearError = useCallback(async ()=>{
         setError(null)
     },[])
 
+//  Return Values
     return {signIn, signUp, signOut, loading, error, clearError}
 }
