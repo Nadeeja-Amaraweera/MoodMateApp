@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import MoodCard from "./MoodCard";
 
 
-type MoodCarouselProps ={
+type MoodCarouselProps = {
     selectedMoods: MoodId[];
     onToggleMood: (mood: Mood) => void;
 }
@@ -13,20 +13,20 @@ type MoodCarouselProps ={
 export default function MoodCarousel({
     selectedMoods,
     onToggleMood
-}:MoodCarouselProps) {
-    return(
+}: MoodCarouselProps) {
+    return (
         <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerClassName="py-1"
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="py-1"
         >
             <View className="flex-row">
-                {MOODS.map((mood)=>(
+                {MOODS.map((mood) => (
                     <MoodCard
-                    key={mood.id}
-                    mood={mood}
-                    selected={selectedMoods.includes(mood.id)}
-                    onPress={onToggleMood}
+                        key={mood.id}
+                        mood={mood}
+                        selected={selectedMoods.includes(mood.id)}
+                        onPress={onToggleMood}
                     />
                 ))
                 }

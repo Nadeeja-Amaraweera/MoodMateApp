@@ -1,7 +1,7 @@
 import { Mood } from "./moodTypes";
 
 export const MOODS: Mood[] = [
-    {
+  {
     id: "happy",
     label: "Happy",
     emoji: "😄",

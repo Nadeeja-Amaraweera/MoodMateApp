@@ -1,16 +1,16 @@
 export type MoodId =
-  | "happy"
-  | "sad"
-  | "angry"
-  | "stressed"
-  | "relaxed"
-  | "excited"
-  | "hopeful"
-  | "anxious"
-  | "grateful"
-  | "lonely"
-  | "bored"
-  | "loved";
+    | "happy"
+    | "sad"
+    | "angry"
+    | "stressed"
+    | "relaxed"
+    | "excited"
+    | "hopeful"
+    | "anxious"
+    | "grateful"
+    | "lonely"
+    | "bored"
+    | "loved";
 
 export type Mood = {
     id: MoodId;
