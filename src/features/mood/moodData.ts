@@ -1,0 +1,88 @@
+import { Mood } from "./moodTypes";
+
+export const MOODS: Mood[] = [
+    {
+    id: "happy",
+    label: "Happy",
+    emoji: "😄",
+    selectedClassName: "bg-yellow-300 border-yellow-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "sad",
+    label: "Sad",
+    emoji: "😢",
+    selectedClassName: "bg-blue-200 border-blue-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "angry",
+    label: "Angry",
+    emoji: "😠",
+    selectedClassName: "bg-red-200 border-red-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "stressed",
+    label: "Stressed",
+    emoji: "😰",
+    selectedClassName: "bg-orange-200 border-orange-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "relaxed",
+    label: "Relaxed",
+    emoji: "😌",
+    selectedClassName: "bg-green-200 border-green-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "excited",
+    label: "Excited",
+    emoji: "🤩",
+    selectedClassName: "bg-purple-200 border-purple-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "hopeful",
+    label: "Hopeful",
+    emoji: "🌈",
+    selectedClassName: "bg-cyan-200 border-cyan-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "anxious",
+    label: "Anxious",
+    emoji: "😟",
+    selectedClassName: "bg-violet-200 border-violet-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "grateful",
+    label: "Grateful",
+    emoji: "🥹",
+    selectedClassName: "bg-pink-200 border-pink-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "lonely",
+    label: "Lonely",
+    emoji: "🥺",
+    selectedClassName: "bg-indigo-200 border-indigo-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "bored",
+    label: "Bored",
+    emoji: "😐",
+    selectedClassName: "bg-gray-200 border-gray-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+  {
+    id: "loved",
+    label: "Loved",
+    emoji: "🥰",
+    selectedClassName: "bg-rose-200 border-rose-400",
+    unselectedClassName: "bg-surface border-border",
+  },
+]
