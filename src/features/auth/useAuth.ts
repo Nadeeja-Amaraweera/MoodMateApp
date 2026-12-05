@@ -26,7 +26,7 @@ function mapFirebaseError(code: string):string{
 
 export function useAuthActions() {
     const [loading , setLoading] = useState(false);
-    const [error, setError] = useState(<string | null>(null))
+    const [error, setError] = useState<string | null>(null)
 
 // Sign In with Email and Password
     const signIn = useCallback(async(email: string , password:string)=>{
