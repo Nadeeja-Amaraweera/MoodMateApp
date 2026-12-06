@@ -48,7 +48,7 @@ export default function HomeScreen() {
         const movies = await discoverMoreMoviesByGenres(genresId);
 
         router.push({
-          pathname: "/recommendations",
+          pathname: "/recommendation",
           params: {
             analysis: JSON.stringify(result.data),
             movies: JSON.stringify(movies),

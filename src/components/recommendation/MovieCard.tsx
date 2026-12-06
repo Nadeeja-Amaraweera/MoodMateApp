@@ -1,5 +1,7 @@
 import { getPosterUrl, TmdbMovie } from "@/services/api/tmdbService";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
 
 type MovieCardProps = {
@@ -9,6 +11,7 @@ type MovieCardProps = {
 
 export default function MovieCard({movie, onPress}:MovieCardProps) {
     const posterUrl = getPosterUrl(movie.poster_path)
+  const [posterFailed, setPosterFailed] = useState(false);
     const year = movie.release_date?.slice(0, 4) || "-";
 
     return (
@@ -18,13 +21,15 @@ export default function MovieCard({movie, onPress}:MovieCardProps) {
       accessibilityLabel={`${movie.title}, ${year}, rating ${movie.vote_average.toFixed(1)}`}
       className="mb-4 flex-row rounded-2xl border border-border bg-surface p-3"
     >
-      {posterUrl ? (
+      {posterUrl && !posterFailed ? (
         <Image
-            source={{uri:posterUrl}}
-            className="h-32 w-22 rounded-xl"
+            source={posterUrl}
+            contentFit="cover"
+            style={{ width: 88, height: 128, borderRadius: 12 }}
+            onError={() => setPosterFailed(true)}
         />
       ):(
-        <View className="h-32 w-22 items-center justify-center rounded-xl bg-primary-soft">
+        <View className="h-32 w-[88px] items-center justify-center rounded-xl bg-primary-soft">
             <Text className="text-xs text-text-muted">No poster</Text>
         </View>
       )}

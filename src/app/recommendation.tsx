@@ -1,10 +1,11 @@
+
 import MovieList from "@/components/recommendation/MovieList";
 import RecommendationHeader from "@/components/recommendation/RecommendationHeader";
 import { MoodAnalysis } from "@/features/recommendation/recommendationTypes";
 import { TmdbMovie } from "@/services/api/tmdbService";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 
 export default function RecommendationScreen() {
@@ -23,7 +24,7 @@ export default function RecommendationScreen() {
         try {
             return params.movies ? JSON.parse(params.movies) : [];
         } catch (error) {
-            return null;
+            return [];
         }
     },[params.movies])
 
@@ -36,29 +37,26 @@ export default function RecommendationScreen() {
     }
 
     return (
-        <ScrollView
-        className="flex-1 bg-background"
-        contentContainerClassName="px-6 py-8"
-        >
-            <Text className="mb-1 text-2xl font-bold text-text-main">
-                Your matches
-            </Text>
-            <Text className="mb-5 text-sm text-text-muted">
-                {movies.length} movie{movies.length === 1 ? "" : "s"} picked for you
-            </Text>
-
-            <RecommendationHeader analysis={analysis}/>
-
-            <MovieList
+        <MovieList
             movies={movies}
-            onMoviePress={(movie)=>
+            header={
+                <View>
+                    <Text className="mb-1 text-2xl font-bold text-text-main">
+                        Your matches
+                    </Text>
+                    <Text className="mb-5 text-sm text-text-muted">
+                        {movies.length} movie{movies.length === 1 ? "" : "s"} picked for you
+                    </Text>
+                    <RecommendationHeader analysis={analysis} />
+                </View>
+            }
+            onMoviePress={(movie) =>
                 router.push({
                     pathname: "/movie/[id]",
-                    params: {id: String(movie.id)}
+                    params: { id: String(movie.id) },
                 })
             }
-            />
-        </ScrollView>
+        />
     )
 
 }
