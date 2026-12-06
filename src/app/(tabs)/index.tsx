@@ -1,10 +1,13 @@
 import FeelingsInput from "@/components/mood/FeelingsInput";
+import GetRecommendationsButton from "@/components/mood/GetRecommendationsButton";
 import MoodSelector from "@/components/mood/MoodSelector";
-import GetRecommendationsButton from "@/components/recommendation/GetRecommendationsButton";
 import { validateFeelings } from "@/features/mood/feelingsValidation";
 import { MOODS } from "@/features/mood/moodData";
 import { MoodId } from "@/features/mood/moodTypes";
 import { analyzeMood } from "@/features/recommendation/analyzeMood";
+import { mapGenresToIds } from "@/services/api/genreMapper";
+import { discoverMoreMoviesByGenres } from "@/services/api/tmdbService";
+import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 
@@ -36,10 +39,27 @@ export default function HomeScreen() {
       })
 
       if (result.ok) {
+        const genresId = mapGenresToIds(result.data.genres);
+
+        if (genresId.length === 0) {
+          Alert.alert("No genres matched", "Try describing your feelings differently.");
+          return;
+        }
+        const movies = await discoverMoreMoviesByGenres(genresId);
+
+        router.push({
+          pathname: "/recommendations",
+          params: {
+            analysis: JSON.stringify(result.data),
+            movies: JSON.stringify(movies),
+          },
+        });
+
         Alert.alert(
           `🎬 ${result.data.emotionalTone}`,
-          `Genres: ${result.data.genres.join(", ")}\n\n${result.data.reason}`
+          `Found ${movies.length} movies.\nFirst: ${movies[0]?.title ?? "None"}`
         );
+
       } else {
         switch (result.data.kind) {
           case "rate-limit":

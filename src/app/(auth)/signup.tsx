@@ -6,12 +6,12 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 export default function SignupScreen() {
 
   const router = useRouter();
-  const {signUp , loading, error, clearError} = useAuthActions();
+  const { signUp, loading, error, clearError } = useAuthActions();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [conPassword , setConPassword] = useState("");
+  const [conPassword, setConPassword] = useState("");
 
-  const canSubmit = email.trim().length > 0 && password.length > 0 && !loading && conPassword.length > 0 && password==conPassword;
+  const canSubmit = email.trim().length > 0 && password.length > 0 && !loading && conPassword.length > 0 && password == conPassword;
 
   async function onSubmit() {
     if (!canSubmit) return;
@@ -19,7 +19,7 @@ export default function SignupScreen() {
     if (ok) router.replace("/(tabs)");
   }
 
-  async function goToLoginForm(){
+  async function goToLoginForm() {
     router.replace("/(auth)/login")
   }
 
@@ -42,8 +42,8 @@ export default function SignupScreen() {
           <View>
             <Text className="mb-1 text-sm font-semibold text-text-main">Email</Text>
             <TextInput
-            value={email}
-            onChangeText={(t) => { setEmail(t); if (error) clearError(); }}
+              value={email}
+              onChangeText={(t) => { setEmail(t); if (error) clearError(); }}
               placeholder="you@example.com"
               placeholderTextColor="#9A8E86"
               keyboardType="email-address"
@@ -58,8 +58,8 @@ export default function SignupScreen() {
           <View>
             <Text className="mb-1 text-sm font-semibold text-text-main">Password</Text>
             <TextInput
-            value={password}
-            onChangeText={(t) => { setPassword(t); if (error) clearError(); }}
+              value={password}
+              onChangeText={(t) => { setPassword(t); if (error) clearError(); }}
               placeholder="Create a password"
               placeholderTextColor="#9A8E86"
               secureTextEntry
@@ -73,8 +73,8 @@ export default function SignupScreen() {
           <View>
             <Text className="mb-1 text-sm font-semibold text-text-main">Confirm password</Text>
             <TextInput
-            value={conPassword}
-            onChangeText={(t) => { setConPassword(t); if (error) clearError(); }}
+              value={conPassword}
+              onChangeText={(t) => { setConPassword(t); if (error) clearError(); }}
               placeholder="Re-enter your password"
               placeholderTextColor="#9A8E86"
               secureTextEntry
@@ -96,9 +96,8 @@ export default function SignupScreen() {
             disabled={!canSubmit}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSubmit, busy: loading }}
-            className={`mt-2 items-center rounded-full py-4 ${
-              canSubmit ? "bg-primary" : "bg-primary opacity-50"
-            }`}
+            className={`mt-2 items-center rounded-full py-4 ${canSubmit ? "bg-primary" : "bg-primary opacity-50"
+              }`}
           >
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
@@ -110,7 +109,7 @@ export default function SignupScreen() {
           <View className="mt-4 flex-row justify-center">
             <Text className="text-sm text-text-muted">Already have an account? </Text>
             <Pressable onPress={goToLoginForm}>
-            <Text className="text-sm font-semibold text-primary">Log in</Text>
+              <Text className="text-sm font-semibold text-primary">Log in</Text>
             </Pressable>
           </View>
         </View>

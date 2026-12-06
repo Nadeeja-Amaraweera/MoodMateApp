@@ -3,24 +3,24 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 
-export default function LoginScreen(){
-    const router = useRouter();
-    const {signIn , clearError, loading , error} = useAuthActions();
-    const [email, setEmail]= useState("");
-    const [password , setPassword] = useState("");
+export default function LoginScreen() {
+  const router = useRouter();
+  const { signIn, clearError, loading, error } = useAuthActions();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
+  const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
 
-    async function onSubmit() {
-        if (!canSubmit) return;
-        const ok = await signIn(email,password);
-        if (ok) router.replace("/(tabs)")
-    }
+  async function onSubmit() {
+    if (!canSubmit) return;
+    const ok = await signIn(email, password);
+    if (ok) router.replace("/(tabs)")
+  }
 
-    async function goSignUpForm() {
-        router.replace("/(auth)/signup")
-    }
-return (
+  async function goSignUpForm() {
+    router.replace("/(auth)/signup")
+  }
+  return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       className="flex-1 bg-background"
@@ -74,9 +74,8 @@ return (
             disabled={!canSubmit}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSubmit, busy: loading }}
-            className={`mt-2 items-center rounded-full py-4 ${
-              canSubmit ? "bg-primary" : "bg-primary opacity-50"
-            }`}
+            className={`mt-2 items-center rounded-full py-4 ${canSubmit ? "bg-primary" : "bg-primary opacity-50"
+              }`}
           >
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
@@ -87,9 +86,9 @@ return (
 
           <View className="mt-4 flex-row justify-center">
             <Text className="text-sm text-text-muted">No account? </Text>
-              <Pressable onPress={goSignUpForm}>
-                <Text className="text-sm font-semibold text-primary">Sign up</Text>
-              </Pressable>
+            <Pressable onPress={goSignUpForm}>
+              <Text className="text-sm font-semibold text-primary">Sign up</Text>
+            </Pressable>
           </View>
         </View>
       </View>

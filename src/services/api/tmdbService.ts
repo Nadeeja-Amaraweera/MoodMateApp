@@ -1,0 +1,45 @@
+const BASE_URL = "https://api.themoviedb.org/3";
+const TOKEN = process.env.EXPO_PUBLIC_TMDB_ACCESS_TOKEN
+
+export type TmdbMovie = {
+    id: number;
+    title: string;
+    overview: string;
+    poster_path: string | null;
+    vote_average: number;
+    release_date: string;
+}
+
+export async function discoverMoreMoviesByGenres(genreIds: number[]): Promise<TmdbMovie[]> {
+    if (genreIds.length === 0) return [];
+
+    const withGenres = genreIds.join("|");
+
+    const url = `${BASE_URL}/discover/movie?with_genres=${withGenres}`;
+
+    const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+
+  if (!response.ok) {
+    throw new Error(`TMDB error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.results as TmdbMovie[];
+}
+
+export const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+
+export function getPosterUrl(posterPath: string | null): string | null {
+  return posterPath ? `${IMAGE_BASE}${posterPath}` : null;
+}
+
+export async function getMovieDetails(movieId: number): Promise<TmdbMovie> {
+  const url = `${BASE_URL}/movie/${movieId}`;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+  if (!response.ok) throw new Error(`TMDB error: ${response.status}`);
+  return (await response.json()) as TmdbMovie;
+}
