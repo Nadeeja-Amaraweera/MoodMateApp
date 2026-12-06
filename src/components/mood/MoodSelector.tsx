@@ -4,7 +4,6 @@ import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 type MoodSelectorProps = {
-    /** Controlled usage — pass these to lift state up */
     selectedMoods?: MoodId[];
     onChangeSelectedMoods?: (moods: MoodId[]) => void;
 };
@@ -13,7 +12,6 @@ export default function MoodSelector({
     selectedMoods,
     onChangeSelectedMoods,
 }: MoodSelectorProps) {
-    // Internal state used only when uncontrolled
     const [internalMoods, setInternalMoods] = useState<MoodId[]>([]);
 
     const isControlled = selectedMoods !== undefined;
