@@ -17,20 +17,22 @@ export default function HomeScreen() {
   const canSubmit = moodsValid && feelingsValid;
 
   const onSubmit = useCallback(async () => {
-    setShowError(true);
+    setShowError(true)
     if (!canSubmit) return;
 
-    setSubmitting(true);
+    setSubmitting(true)
+
     try {
-      console.log("Submit payload:", { moods: selectedMoods, feelings });
+      // call submitting 
+      console.log("Submit payload:", { moods: selectedMoods, feelings })
       Alert.alert(
-        "Ready to analyze",
+        "Ready to analyse",
         `Moods: ${selectedMoods.join(", ")}\nFeelings: "${feelings.trim()}"`
       );
     } finally {
       setSubmitting(false);
     }
-  }, [canSubmit, selectedMoods, feelings]);
+  }, [canSubmit, setSelectedMoods, feelings]);
 
   return (
     <ScrollView
@@ -40,7 +42,7 @@ export default function HomeScreen() {
     >
       <View>
         <Text className="text-3xl font-bold text-text-main">
-          Hi there 👋
+          Hi there
         </Text>
         <Text className="mt-1 text-base text-text-muted">
           Let's find the perfect watch for your mood.
@@ -52,23 +54,24 @@ export default function HomeScreen() {
         onChangeSelectedMoods={setSelectedMoods}
       />
 
-      {showError && !moodsValid && (
+      {showError && !moodsValid &&(
         <Text className="text-xs text-danger">
           Please select at least one mood.
         </Text>
       )}
 
       <FeelingsInput
-        value={feelings}
-        onChangeText={setFeelings}
-        showError={showError}
+      value={feelings}
+      onChangeText={setFeelings}
+      showError={showError}
       />
 
       <GetRecommendationsButton
-        disabled={!canSubmit}
-        loading={submitting}
-        onPress={onSubmit}
+      disabled={!canSubmit}
+      loading={submitting}
+      onPress={onSubmit}
       />
+
     </ScrollView>
-  );
+  )
 }
