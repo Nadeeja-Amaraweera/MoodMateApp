@@ -35,11 +35,14 @@ export function getPosterUrl(posterPath: string | null): string | null {
   return posterPath ? `${IMAGE_BASE}${posterPath}` : null;
 }
 
-export async function getMovieDetails(movieId: number): Promise<TmdbMovie> {
-  const url = `${BASE_URL}/movie/${movieId}`;
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${TOKEN}` },
+export async function getMovieDetails(movieId:number): Promise<TmdbMovie> {
+  const url = `${BASE_URL}/movie/${movieId}`
+
+  const response = await fetch(url,{
+    headers:{Authorization: `Bearer ${TOKEN}`}
   });
-  if (!response.ok) throw new Error(`TMDB error: ${response.status}`);
+
+  if (!response.ok) throw new Error(`TMDB ERROR: ${response.status}`);
+
   return (await response.json()) as TmdbMovie;
 }
