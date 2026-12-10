@@ -93,7 +93,7 @@ export default function ProfileScreen() {
       ) : favorites.length === 0 ? (
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-center text-text-muted">
-            No favorites yet. Tap the heart on any movie to save it.
+            No favorites yet. Tap the heart on any movie to save it !
           </Text>
         </View>
       ) : (
