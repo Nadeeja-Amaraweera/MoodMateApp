@@ -12,7 +12,7 @@ type UseFavouriteProps = {
 export function useFavourite({movieId, movie}: UseFavouriteProps){
     const {user} = useAuth();
     const [isFav, setIsFav] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [toggling, setToggling] = useState(false);
 
 

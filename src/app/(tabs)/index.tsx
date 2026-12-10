@@ -55,11 +55,6 @@ export default function HomeScreen() {
           },
         });
 
-        Alert.alert(
-          `🎬 ${result.data.emotionalTone}`,
-          `Found ${movies.length} movies.\nFirst: ${movies[0]?.title ?? "None"}`
-        );
-
       } else {
         switch (result.data.kind) {
           case "rate-limit":
@@ -81,7 +76,7 @@ export default function HomeScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [canSubmit, setSelectedMoods, feelings]);
+  }, [canSubmit, selectedMoods, feelings]);
 
   return (
     <ScrollView

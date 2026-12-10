@@ -1,20 +1,33 @@
+import { useFavourite } from "@/features/favourites/useFavorites";
 import { getPosterUrl, TmdbMovie } from "@/services/api/tmdbService";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import FavouriteButton from "./FavoriteButton";
 
 
 type MovieCardProps = {
-    movie: TmdbMovie;
-    onPress: (movie:TmdbMovie) => void;
+  movie: TmdbMovie;
+  onPress: (movie: TmdbMovie) => void;
 }
 
-export default function MovieCard({movie, onPress}:MovieCardProps) {
-    const posterUrl = getPosterUrl(movie.poster_path)
+export default function MovieCard({ movie, onPress }: MovieCardProps) {
+  const posterUrl = getPosterUrl(movie.poster_path)
   const [posterFailed, setPosterFailed] = useState(false);
-    const year = movie.release_date?.slice(0, 4) || "-";
+  const year = movie.release_date?.slice(0, 4) || "-";
 
-    return (
+  const {isFav, loading, toggling , toggle} = useFavourite({
+    movieId:movie.id,
+    movie:{
+      movieId: movie.id,
+      title: movie.title,
+      posterPath: movie.poster_path,
+      voteAverage: movie.vote_average,
+      releaseDate: movie.release_date
+    },
+  });
+
+  return (
     <Pressable
       onPress={() => onPress(movie)}
       accessibilityRole="button"
@@ -23,21 +36,36 @@ export default function MovieCard({movie, onPress}:MovieCardProps) {
     >
       {posterUrl && !posterFailed ? (
         <Image
-            source={posterUrl}
-            contentFit="cover"
-            style={{ width: 88, height: 128, borderRadius: 12 }}
-            onError={() => setPosterFailed(true)}
+          source={posterUrl}
+          contentFit="cover"
+          style={{ width: 88, height: 128, borderRadius: 12 }}
+          onError={() => setPosterFailed(true)}
         />
-      ):(
+      ) : (
         <View className="h-32 w-[88px] items-center justify-center rounded-xl bg-primary-soft">
-            <Text className="text-xs text-text-muted">No poster</Text>
+          <Text className="text-xs text-text-muted">No poster</Text>
         </View>
       )}
 
       <View className="ml-3 flex-1">
-        <Text className="text-base font-bold text-text-main" numberOfLines={2}>
+        <View className="flex-row items-start justify-between">
+          <Text
+            className="flex-1 text-base font-bold text-text-main"
+            numberOfLines={2}
+          >
             {movie.title}
-        </Text>
+          </Text>
+          {!loading && (
+            <View className="ml-2">
+              <FavouriteButton
+                isFav={isFav}
+                toggling={toggling}
+                onPress={toggle}
+                size="sm"
+              />
+            </View>
+          )}
+        </View>
 
         <View className="mt-1 flex-row items-center">
           <Text className="text-xs text-text-muted">{year}</Text>
@@ -53,7 +81,7 @@ export default function MovieCard({movie, onPress}:MovieCardProps) {
         >
           {movie.overview || "No description available."}
         </Text>
-        
+
       </View>
     </Pressable>
   );

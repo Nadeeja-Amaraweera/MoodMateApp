@@ -3,6 +3,6 @@ export type FavouriteMovie = {
     title: string;
     posterPath: string | null;
     voteAverage: number;
-    releaseDare: string;
+    releaseDate: string;
     savedAt: Date;
 }
