@@ -4,5 +4,5 @@ export type FavouriteMovie = {
     posterPath: string | null;
     voteAverage: number;
     releaseDare: string;
-    savedAr: Date;
+    savedAt: Date;
 }
