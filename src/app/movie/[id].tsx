@@ -1,5 +1,5 @@
 import { getMovieDetails, getPosterUrl, TmdbMovie } from "@/services/api/tmdbService";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from "react-native";
 
@@ -35,16 +35,31 @@ export default function MovieDetailScreen() {
 
     },[id]);
 
+    const header = (
+    <Stack.Screen
+      options={{
+        headerShown: true,
+        title: movie?.title ?? "Movie",
+        headerBackTitle: "Back",
+      }}
+    />
+  );
+
     if (loading) {
         return (
+            <>
+            {header}
         <View className="flex-1 items-center justify-center bg-background">
             <ActivityIndicator color="#E88A5C"/>
         </View>
+        </>
         );
     }
 
     if (error || !movie) {
         return(
+            <>
+            {header}
             <View className="flex-1 items-center justify-center bg-background px-6">
                 <Text className="text-center text-text-muted">
                     {error ?? "Movie not found"}
@@ -53,19 +68,22 @@ export default function MovieDetailScreen() {
                     <Text className="font-semibold text-primary">Go back</Text>
                 </Pressable>
             </View>
+            </>
         )
     }
 
     const posterUrl = getPosterUrl(movie.poster_path);
 
     return(
+        <>
+        {header}
         <ScrollView className="flex-1 bg-background" contentContainerClassName="pb-10">
-            <View className="h-64 w-full items-center justify-center bg-primary-soft">
+            <View className="h-[360px] w-full items-center justify-center bg-background px-6">
                 {posterUrl ? (
                     <Image
                         source={{uri:posterUrl}}
-                        className="h-full w-full"
-                        resizeMode="cover"
+                        className="h-80 w-56 rounded-2xl bg-primary-soft"
+                        resizeMode="contain"
                     />
                 ):(
                     <Text className="text-text-muted">
@@ -75,10 +93,10 @@ export default function MovieDetailScreen() {
             </View>
 
 
-            <View className="px-6 pt-4">
-                <Text className="text-2xl font-bold text-text-main">{movie.title}</Text>
+            <View className="w-full max-w-lg self-center px-6 pt-4">
+                <Text className="text-center text-2xl font-bold text-text-main">{movie.title}</Text>
 
-                <View className="mt-2 flex-row items-center">
+                <View className="mt-2 flex-row items-center justify-center">
                     <Text className="text-sm text-text-muted">
                         {movie.release_date?.slice(0, 4) ?? "-"}
                     </Text>
@@ -86,7 +104,7 @@ export default function MovieDetailScreen() {
                     <Text className="text-sm font-semibold text-primary">★ {movie.vote_average.toFixed(1)}</Text>
                 </View>
 
-                <Text className="mt-4 text-base leading-6 text-text-main">
+                <Text className="mt-4 text-center text-base leading-6 text-text-main">
                     {movie.overview || "No description available"}
                 </Text>
 
@@ -99,5 +117,6 @@ export default function MovieDetailScreen() {
 
             </View>
         </ScrollView>
+        </>
     )
 }

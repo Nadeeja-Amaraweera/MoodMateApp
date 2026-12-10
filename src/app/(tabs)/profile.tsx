@@ -4,7 +4,7 @@ import { useAuthActions } from "@/features/auth/useAuth";
 import { FavouriteMovie } from "@/features/favourites/favoritesTypes";
 import { getPosterUrl } from "@/services/api/tmdbService";
 import { getFavourites, removeFavourite } from "@/services/firebase/firestoreService";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -41,6 +41,12 @@ export default function ProfileScreen() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const onRemove = useCallback(
     async (movieId: number) => {

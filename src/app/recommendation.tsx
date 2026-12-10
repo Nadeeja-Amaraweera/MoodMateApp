@@ -3,7 +3,7 @@ import MovieList from "@/components/recommendation/MovieList";
 import RecommendationHeader from "@/components/recommendation/RecommendationHeader";
 import { MoodAnalysis } from "@/features/recommendation/recommendationTypes";
 import { TmdbMovie } from "@/services/api/tmdbService";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -37,26 +37,34 @@ export default function RecommendationScreen() {
     }
 
     return (
-        <MovieList
-            movies={movies}
-            header={
-                <View>
-                    <Text className="mb-1 text-2xl font-bold text-text-main">
-                        Your matches
-                    </Text>
-                    <Text className="mb-5 text-sm text-text-muted">
-                        {movies.length} movie{movies.length === 1 ? "" : "s"} picked for you
-                    </Text>
-                    <RecommendationHeader analysis={analysis} />
-                </View>
-            }
-            onMoviePress={(movie) =>
-                router.push({
-                    pathname: "/movie/[id]",
-                    params: { id: String(movie.id) },
-                })
-            }
-        />
-    )
+    <>
+      {/* Native header for this screen */}
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: "Your matches",
+          headerBackTitle: "Back",
+        }}
+      />
+
+      <MovieList
+        movies={movies}
+        header={
+          <View className="mb-4">
+            <Text className="text-sm text-text-muted">
+              {movies.length} movie{movies.length === 1 ? "" : "s"} picked for you
+            </Text>
+            <RecommendationHeader analysis={analysis} />
+          </View>
+        }
+        onMoviePress={(movie) =>
+          router.push({
+            pathname: "/movie/[id]",
+            params: { id: String(movie.id) },
+          })
+        }
+      />
+    </>
+  );
 
 }

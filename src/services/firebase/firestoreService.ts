@@ -50,7 +50,7 @@ export async function getFavourites(userId:string) : Promise<FavouriteMovie[]> {
             title: data.title,
             posterPath: data.posterPath ?? null,
             voteAverage: data.voteAverage ?? 0,
-            releaseDare: data.releaseDate ?? "",
+            releaseDate: data.releaseDate ?? "",
             savedAt: data.savedAt?.toDate?.() ?? new Date(),
         };
     });
