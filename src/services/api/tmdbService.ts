@@ -46,3 +46,36 @@ export async function getMovieDetails(movieId:number): Promise<TmdbMovie> {
 
   return (await response.json()) as TmdbMovie;
 }
+
+export async function getNowPlatingMovies(): Promise<TmdbMovie[]>{
+
+  const url = `${BASE_URL}/movie/now_playing?language=en-US&page=1`;
+
+  const response = await fetch(url,{
+    headers: {Authorization: `Bearer ${TOKEN}`}
+  });
+
+  if (!response.ok) {
+    throw new Error(`TMDB movie play error ${response.status}`)
+  };
+
+  const data = await response.json();
+  return data.results as TmdbMovie[];
+}
+
+export async function searchMovies(query:string): Promise<TmdbMovie[]> {
+  if (!query.trim()) return [];
+
+  const url = `${BASE_URL}/search/movie?query=${encodeURIComponent(query.trim())}&language=en-US&page=1`;
+
+  const response = await fetch(url,{
+    headers: {Authorization: `Bearer ${TOKEN}`}
+  });
+
+  if (!response.ok) {
+    throw new Error(`TMDB Search error ${response.status}`)
+  };
+
+  const data = await response.json();
+  return data.results as TmdbMovie[];
+}
