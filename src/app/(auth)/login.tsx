@@ -1,97 +1,260 @@
+import {
+  GlassBackground,
+  GlassButton,
+  GlassCard,
+  GlassInput,
+} from "@/components/ui";
 import { useAuthActions } from "@/features/auth/useAuth";
+import { animationDurations, animationEasing, colors, radius, typography } from "@/theme";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Eye, EyeOff, Film, Lock, Mail } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const { signIn, clearError, loading, error } = useAuthActions();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
+
+  const headerOpacity = useSharedValue(reducedMotion ? 1 : 0);
+  const headerY = useSharedValue(reducedMotion ? 0 : 12);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    headerOpacity.value = withTiming(1, {
+      duration: animationDurations.entrance,
+      easing: animationEasing.standard,
+    });
+    headerY.value = withTiming(0, {
+      duration: animationDurations.entrance,
+      easing: animationEasing.standard,
+    });
+  }, [headerOpacity, headerY, reducedMotion]);
+
+  const headerAnimStyle = useAnimatedStyle(() => ({
+    opacity: headerOpacity.value,
+    transform: [{ translateY: headerY.value }],
+  }));
 
   async function onSubmit() {
     if (!canSubmit) return;
     const ok = await signIn(email, password);
-    if (ok) router.replace("/(tabs)")
+    if (ok) router.replace("/(tabs)");
   }
 
-  async function goSignUpForm() {
-    router.replace("/(auth)/signup")
+  function goSignUpForm() {
+    router.replace("/(auth)/signup");
   }
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1 bg-background"
-    >
-      <View className="flex-1 justify-center px-6">
-        <Text className="text-3xl font-bold text-text-main">Welcome back</Text>
-        <Text className="mt-2 text-base text-text-muted">
-          Log in to pick a mood and get matched.
-        </Text>
-
-        <View className="mt-8 gap-4">
-          <View>
-            <Text className="mb-1 text-sm font-semibold text-text-main">Email</Text>
-            <TextInput
-              value={email}
-              onChangeText={(t) => { setEmail(t); if (error) clearError(); }}
-              placeholder="you@example.com"
-              placeholderTextColor="#9A8E86"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              textContentType="emailAddress"
-              accessibilityLabel="Email"
-              className="rounded-lg border border-border bg-surface px-4 py-3 text-base text-text-main"
-            />
-          </View>
-
-          <View>
-            <Text className="mb-1 text-sm font-semibold text-text-main">Password</Text>
-            <TextInput
-              value={password}
-              onChangeText={(t) => { setPassword(t); if (error) clearError(); }}
-              placeholder="Your password"
-              placeholderTextColor="#9A8E86"
-              secureTextEntry
-              autoComplete="password"
-              textContentType="password"
-              accessibilityLabel="Password"
-              className="rounded-lg border border-border bg-surface px-4 py-3 text-base text-text-main"
-            />
-          </View>
-
-          {error ? (
-            <View className="rounded-lg bg-primary-soft px-4 py-3">
-              <Text className="text-sm text-danger">{error}</Text>
+    <GlassBackground>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.flex}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingTop: Math.max(insets.top + 24, 48),
+              paddingBottom: Math.max(insets.bottom + 24, 32),
+            },
+          ]}
+        >
+          <Animated.View style={[styles.brandBlock, headerAnimStyle]}>
+            <View style={styles.brandIcon}>
+              <Film size={22} color={colors.white} strokeWidth={1.8} />
             </View>
-          ) : null}
+            <Text style={styles.brandName}>MoodMate</Text>
+            <Text style={styles.title}>Welcome back</Text>
+            <Text style={styles.subtitle}>
+              Sign in to match your mood with cinema.
+            </Text>
+          </Animated.View>
 
-          <Pressable
-            onPress={onSubmit}
-            disabled={!canSubmit}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canSubmit, busy: loading }}
-            className={`mt-2 items-center rounded-full py-4 ${canSubmit ? "bg-primary" : "bg-primary opacity-50"
-              }`}
+          <GlassCard
+            intensity="default"
+            padding={22}
+            animateOnMount
+            entranceDelay={80}
+            style={styles.card}
           >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text className="font-semibold text-text-inverse">Log in</Text>
-            )}
-          </Pressable>
+            <View style={styles.form}>
+              <GlassInput
+                label="Email"
+                value={email}
+                onChangeText={(t) => {
+                  setEmail(t);
+                  if (error) clearError();
+                }}
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                textContentType="emailAddress"
+                accessibilityLabel="Email"
+                leftIcon={<Mail size={18} color={colors.textSecondary} />}
+              />
 
-          <View className="mt-4 flex-row justify-center">
-            <Text className="text-sm text-text-muted">No account? </Text>
-            <Pressable onPress={goSignUpForm}>
-              <Text className="text-sm font-semibold text-primary">Sign up</Text>
+              <GlassInput
+                label="Password"
+                value={password}
+                onChangeText={(t) => {
+                  setPassword(t);
+                  if (error) clearError();
+                }}
+                placeholder="Your password"
+                secureTextEntry={!showPassword}
+                autoComplete="password"
+                textContentType="password"
+                accessibilityLabel="Password"
+                leftIcon={<Lock size={18} color={colors.textSecondary} />}
+                rightElement={
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} color={colors.textSecondary} />
+                    ) : (
+                      <Eye size={18} color={colors.textSecondary} />
+                    )}
+                  </Pressable>
+                }
+              />
+
+              {error ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+              ) : null}
+
+              <GlassButton
+                title="Log in"
+                onPress={onSubmit}
+                disabled={!canSubmit}
+                loading={loading}
+                variant="primary"
+                style={styles.submitBtn}
+              />
+            </View>
+          </GlassCard>
+
+          <View style={styles.footerRow}>
+            <Text style={styles.footerText}>Don&apos;t have an account? </Text>
+            <Pressable onPress={goSignUpForm} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.footerLink}>Sign up</Text>
             </Pressable>
           </View>
-        </View>
-      </View>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </GlassBackground>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    maxWidth: 460,
+    width: "100%",
+    alignSelf: "center",
+  },
+  brandBlock: {
+    marginBottom: 26,
+  },
+  brandIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassStrong,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  brandName: {
+    fontSize: 13,
+    fontWeight: "600",
+    letterSpacing: 1.2,
+    color: colors.textSecondary,
+    marginBottom: 6,
+  },
+  title: {
+    ...typography.screenTitle,
+  },
+  subtitle: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginTop: 6,
+  },
+  card: {
+    width: "100%",
+  },
+  form: {
+    gap: 16,
+  },
+  errorBox: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    backgroundColor: "rgba(255,255,255,0.08)",
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  errorText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.white,
+  },
+  submitBtn: {
+    marginTop: 4,
+  },
+  footerRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 24,
+  },
+  footerText: {
+    ...typography.secondary,
+  },
+  footerLink: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.white,
+  },
+});

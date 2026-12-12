@@ -1,30 +1,63 @@
+import { GlassCard, GlassChip } from "@/components/ui";
 import { MoodAnalysis } from "@/features/recommendation/recommendationTypes";
-import { Text, View } from "react-native";
+import { colors, typography } from "@/theme";
+import { Sparkles } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 type RecommendationHeaderProps = {
-    analysis: MoodAnalysis
+  analysis: MoodAnalysis;
 };
 
+export default function RecommendationHeader({
+  analysis,
+}: RecommendationHeaderProps) {
+  return (
+    <GlassCard
+      intensity="strong"
+      padding={18}
+      animateOnMount
+      style={styles.card}
+    >
+      <View style={styles.toneRow}>
+        <Sparkles size={15} color={colors.white} strokeWidth={1.8} />
+        <Text style={styles.toneText}>{analysis.emotionalTone}</Text>
+      </View>
 
-export default function RecommendationHeader({ analysis }: RecommendationHeaderProps) {
-    return (
-        <View className="mb-4 rounded-2xl border border-border bg-primary-soft p-4">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-                {analysis.emotionalTone}
-            </Text>
+      <View style={styles.genreRow}>
+        {analysis.genres.map((genre) => (
+          <GlassChip key={genre} label={genre} selected />
+        ))}
+      </View>
 
-            <View className="mt-2 flex-row flex-wrap">
-                {analysis.genres.map((genre) => (
-                    <View
-                        key={genre}
-                        className="mr-2 mt-1 rounded-full bg-surface px-3 py-1"
-                    >
-                        <Text className="text-xs font-semibold text-text-main">{genre}</Text>
-                    </View>
-                ))}
-            </View>
-
-            <Text className="mt-3 text-sm text-text-main">{analysis.reason}</Text>
-        </View>
-    )
+      <Text style={styles.reason}>{analysis.reason}</Text>
+    </GlassCard>
+  );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    marginBottom: 18,
+  },
+  toneRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  toneText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.white,
+    letterSpacing: 0.2,
+  },
+  genreRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 12,
+  },
+  reason: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginTop: 12,
+  },
+});

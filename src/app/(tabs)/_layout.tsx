@@ -1,12 +1,16 @@
+import { GlassTabBar } from "@/components/ui";
+import { colors } from "@/theme";
 import { Tabs } from "expo-router";
 import { Compass, House, UserRound } from "lucide-react-native";
 
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => <GlassTabBar {...props} />}
+      detachInactiveScreens={false}
       screenOptions={{
-        tabBarActiveTintColor: "#2563EB",
-        tabBarInactiveTintColor: "#6B7280",
+        headerShown: false,
+        sceneStyle: { backgroundColor: colors.backgroundPrimary },
       }}
     >
       <Tabs.Screen
@@ -14,7 +18,7 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <House color={color} size={size} />
+            <House color={color} size={size} strokeWidth={1.9} />
           ),
         }}
       />
@@ -23,7 +27,7 @@ export default function TabsLayout() {
         options={{
           title: "Explore",
           tabBarIcon: ({ color, size }) => (
-            <Compass color={color} size={size} />
+            <Compass color={color} size={size} strokeWidth={1.9} />
           ),
         }}
       />
@@ -32,7 +36,7 @@ export default function TabsLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <UserRound color={color} size={size} />
+            <UserRound color={color} size={size} strokeWidth={1.9} />
           ),
         }}
       />

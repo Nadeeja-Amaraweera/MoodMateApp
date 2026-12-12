@@ -8,6 +8,7 @@ export type TmdbMovie = {
     poster_path: string | null;
     vote_average: number;
     release_date: string;
+    imdb_id?: string;
 }
 
 export async function discoverMoreMoviesByGenres(genreIds: number[]): Promise<TmdbMovie[]> {
@@ -78,4 +79,9 @@ export async function searchMovies(query:string): Promise<TmdbMovie[]> {
 
   const data = await response.json();
   return data.results as TmdbMovie[];
+}
+
+export function getImdbUrl(imdbId: string | null | undefined): string | null {
+  if (!imdbId) return null;
+  return `https://www.imdb.com/title/${imdbId}/`;
 }

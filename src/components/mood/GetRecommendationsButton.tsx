@@ -1,4 +1,6 @@
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { GlassButton } from "@/components/ui";
+import { colors } from "@/theme";
+import { Sparkles } from "lucide-react-native";
 
 type GetRecommendationsButtonProps = {
   disabled: boolean;
@@ -11,26 +13,15 @@ export default function GetRecommendationsButton({
   loading,
   onPress,
 }: GetRecommendationsButtonProps) {
-  const canPress = !disabled && !loading;
-
   return (
-    <Pressable
+    <GlassButton
+      title="Get Recommendations"
       onPress={onPress}
-      disabled={!canPress}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !canPress, busy: loading }}
+      disabled={disabled}
+      loading={loading}
+      variant="primary"
       accessibilityLabel="Get recommendations"
-      className={`items-center rounded-full py-4 ${
-        canPress ? "bg-primary" : "bg-primary opacity-50"
-      }`}
-    >
-      {loading ? (
-        <ActivityIndicator color="#FFFFFF" />
-      ) : (
-        <Text className="font-semibold text-text-inverse">
-          Get Recommendations
-        </Text>
-      )}
-    </Pressable>
+      leftIcon={<Sparkles size={17} color={colors.textInverse} strokeWidth={2} />}
+    />
   );
 }
