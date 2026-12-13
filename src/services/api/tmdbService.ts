@@ -11,6 +11,21 @@ export type TmdbMovie = {
     imdb_id?: string;
 }
 
+export type TmdbVideo = {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  official: boolean;
+};
+
+export type TmdbMovieDetails = TmdbMovie & {
+  genres?: { id: number; name: string }[];
+  runtime?: number;
+  videos?: { results: TmdbVideo[] };
+};
+
 export async function discoverMoreMoviesByGenres(genreIds: number[]): Promise<TmdbMovie[]> {
     if (genreIds.length === 0) return [];
 
@@ -30,6 +45,18 @@ export async function discoverMoreMoviesByGenres(genreIds: number[]): Promise<Tm
   return data.results as TmdbMovie[];
 }
 
+export async function getNowPlayingMovies(): Promise<TmdbMovie[]> {
+  const url = `${BASE_URL}/movie/now_playing?language=en-US&page=1`;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+  if (!response.ok) {
+    throw new Error(`TMDB now playing error: ${response.status}`);
+  }
+  const data = await response.json();
+  return data.results as TmdbMovie[];
+}
+
 export const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 
 export function getPosterUrl(posterPath: string | null): string | null {
@@ -37,7 +64,7 @@ export function getPosterUrl(posterPath: string | null): string | null {
 }
 
 export async function getMovieDetails(movieId:number): Promise<TmdbMovie> {
-  const url = `${BASE_URL}/movie/${movieId}`
+  const url = `${BASE_URL}/movie/${movieId}?append_to_response=videos`
 
   const response = await fetch(url,{
     headers:{Authorization: `Bearer ${TOKEN}`}

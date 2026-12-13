@@ -8,7 +8,12 @@ import {
   GlassSkeleton,
 } from "@/components/ui";
 import { useFavourite } from "@/features/favourites/useFavorites";
-import { getImdbUrl, getMovieDetails, getPosterUrl, TmdbMovie } from "@/services/api/tmdbService";
+import {
+  getImdbUrl,
+  getMovieDetails,
+  getPosterUrl,
+  TmdbMovieDetails,
+} from "@/services/api/tmdbService";
 import { colors, radius, spacing, typography } from "@/theme";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Calendar, Film, Star } from "lucide-react-native";
@@ -19,11 +24,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-type MovieDetailData = TmdbMovie & {
-  genres?: { id: number; name: string }[];
-  runtime?: number;
-};
+import YoutubePlayer from "react-native-youtube-iframe"; // ⬇ NEW
 
 export default function MovieDetailScreen() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function MovieDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const scrollY = useSharedValue(0);
 
-  const [movie, setMovie] = useState<MovieDetailData | null>(null);
+  const [movie, setMovie] = useState<TmdbMovieDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,7 +55,7 @@ export default function MovieDetailScreen() {
     (async () => {
       try {
         const data = await getMovieDetails(Number(id));
-        if (!cancelled) setMovie(data as MovieDetailData);
+        if (!cancelled) setMovie(data);
       } catch (err: any) {
         if (!cancelled) setError(err?.message ?? "Failed to load movie");
       } finally {
@@ -109,6 +110,18 @@ export default function MovieDetailScreen() {
   const posterUrl = getPosterUrl(movie.poster_path);
   const releaseYear = movie.release_date?.slice(0, 4) || "—";
   const imdbUrl = getImdbUrl(movie.imdb_id);
+
+  // ⬇ NEW: pick the best YouTube trailer
+  const trailer =
+    movie.videos?.results?.find(
+      (v) => v.site === "YouTube" && v.type === "Trailer" && v.official
+    ) ??
+    movie.videos?.results?.find(
+      (v) => v.site === "YouTube" && v.type === "Trailer"
+    ) ??
+    movie.videos?.results?.find((v) => v.site === "YouTube");
+
+  const trailerKey = trailer?.key;
 
   return (
     <GlassBackground>
@@ -194,6 +207,21 @@ export default function MovieDetailScreen() {
           <Text style={styles.overview}>
             {movie.overview || "No description available."}
           </Text>
+
+          {/* ⬇ NEW: trailer player */}
+          {trailerKey ? (
+            <>
+              <View style={styles.divider} />
+              <Text style={styles.sectionHeading}>Trailer</Text>
+              <View style={styles.trailerWrap}>
+                <YoutubePlayer
+                  height={210}
+                  videoId={trailerKey}
+                  play={false}
+                />
+              </View>
+            </>
+          ) : null}
 
           <View style={styles.actions}>
             <GlassButton
@@ -299,6 +327,11 @@ const styles = StyleSheet.create({
   overview: {
     ...typography.body,
     color: colors.textSecondary,
+  },
+  trailerWrap: {
+    borderRadius: radius.lg,
+    overflow: "hidden",
+    backgroundColor: "#000",
   },
   actions: {
     marginTop: 22,

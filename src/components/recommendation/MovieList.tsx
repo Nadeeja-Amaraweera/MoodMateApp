@@ -36,6 +36,8 @@ export default function MovieList({
     <Animated.FlatList
       style={styles.list}
       data={movies}
+      numColumns={2}
+      columnWrapperStyle={styles.column}
       keyExtractor={(item) => String(item.id)}
       renderItem={({ item, index }) => (
         <MovieCard movie={item} onPress={onMoviePress} index={index} />
@@ -67,6 +69,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.screenHorizontal,
     paddingTop: 16,
+  },
+  column: {
+    gap: 12,
   },
   emptyBox: {
     paddingVertical: 40,

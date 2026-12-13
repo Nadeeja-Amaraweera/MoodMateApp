@@ -144,6 +144,8 @@ export default function ExploreScreen() {
         <Animated.FlatList
           style={styles.flex}
           data={movies}
+          numColumns={2}
+          columnWrapperStyle={styles.movieRow}
           keyExtractor={(item) => String(item.id)}
           ListEmptyComponent={
             <View style={styles.emptyBox}>
@@ -158,24 +160,23 @@ export default function ExploreScreen() {
             </View>
           }
           renderItem={({ item, index }) => (
-            <View style={styles.cardWrap}>
-              <MovieCard
-                movie={item}
-                index={index}
-                onPress={(movie) =>
-                  router.push({
-                    pathname: "/movie/[id]",
-                    params: { id: String(movie.id) },
-                  })
-                }
-              />
-            </View>
+            <MovieCard
+              movie={item}
+              index={index}
+              onPress={(movie) =>
+                router.push({
+                  pathname: "/movie/[id]",
+                  params: { id: String(movie.id) },
+                })
+              }
+            />
           )}
           onScroll={onScroll}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
+            paddingHorizontal: spacing.screenHorizontal,
             paddingBottom: spacing.tabBarClearance + insets.bottom,
           }}
         />
@@ -205,8 +206,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenHorizontal,
     gap: 14,
   },
-  cardWrap: {
-    paddingHorizontal: spacing.screenHorizontal,
+  movieRow: {
+    gap: 12,
   },
   emptyBox: {
     alignItems: "center",

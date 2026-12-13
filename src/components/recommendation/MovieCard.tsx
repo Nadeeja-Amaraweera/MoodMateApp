@@ -62,11 +62,11 @@ export default function MovieCard({ movie, onPress, index = 0 }: MovieCardProps)
       >
         <GlassCard
           intensity="default"
-          padding={12}
+          padding={10}
           animateOnMount
           entranceDelay={delay}
         >
-          <View style={styles.row}>
+          <View style={styles.content}>
             {posterUrl ? (
               <Image
                 source={{ uri: posterUrl }}
@@ -87,7 +87,6 @@ export default function MovieCard({ movie, onPress, index = 0 }: MovieCardProps)
 
               <View style={styles.metaRow}>
                 <Text style={styles.year}>{year}</Text>
-                <View style={styles.dot} />
                 <View style={styles.ratingPill}>
                   <Star
                     size={11}
@@ -100,10 +99,6 @@ export default function MovieCard({ movie, onPress, index = 0 }: MovieCardProps)
                   </Text>
                 </View>
               </View>
-
-              <Text style={styles.overview} numberOfLines={3}>
-                {movie.overview || "No description available."}
-              </Text>
             </View>
           </View>
         </GlassCard>
@@ -114,16 +109,16 @@ export default function MovieCard({ movie, onPress, index = 0 }: MovieCardProps)
 
 const styles = StyleSheet.create({
   outer: {
+    flex: 1,
     marginBottom: 14,
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+  content: {
+    width: "100%",
   },
   poster: {
-    width: 84,
-    height: 124,
-    borderRadius: radius.sm,
+    width: "100%",
+    aspectRatio: 2 / 3,
+    borderRadius: radius.md,
     backgroundColor: colors.backgroundSecondary,
   },
   posterFallback: {
@@ -138,27 +133,22 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   infoCol: {
-    flex: 1,
-    marginLeft: 14,
+    marginTop: 10,
   },
   title: {
-    ...typography.cardTitle,
+    ...typography.label,
+    color: colors.textPrimary,
+    minHeight: 36,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 6,
+    justifyContent: "space-between",
+    marginTop: 8,
   },
   year: {
     ...typography.caption,
     color: colors.textSecondary,
-  },
-  dot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: colors.textMuted,
-    marginHorizontal: 8,
   },
   ratingPill: {
     flexDirection: "row",
@@ -172,12 +162,8 @@ const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
   },
   ratingText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "600",
     color: colors.white,
-  },
-  overview: {
-    ...typography.secondary,
-    marginTop: 8,
   },
 });
