@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import React, { ReactNode } from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-const CINEMATIC_BG = require("@/assets/cinematic-bg.webp");
+export const CINEMATIC_BG_SOURCE = require("@/assets/cinematic-bg.webp");
 
 type CinematicBackgroundProps = {
   children: ReactNode;
@@ -21,7 +21,7 @@ export function CinematicBackground({
   return (
     <View style={[styles.container, style]}>
       <Image
-        source={CINEMATIC_BG}
+        source={CINEMATIC_BG_SOURCE}
         contentFit="cover"
         cachePolicy="memory-disk"
         priority="high"

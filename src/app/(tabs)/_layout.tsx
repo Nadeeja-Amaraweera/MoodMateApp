@@ -1,8 +1,15 @@
 import { GlassTabBar } from "@/components/ui";
-import { Tabs } from "expo-router";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { Redirect, Tabs } from "expo-router";
 import { Compass, House, UserRound } from "lucide-react-native";
 
 export default function TabsLayout() {
+  const { user, initializing } = useAuth();
+
+  if (!initializing && !user) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
     <Tabs
       tabBar={(props) => <GlassTabBar {...props} />}
