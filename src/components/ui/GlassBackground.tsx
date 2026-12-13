@@ -1,45 +1,21 @@
-import { colors } from "@/theme";
+import { CinematicBackground } from "@/components/layout/CinematicBackground";
 import React, { ReactNode } from "react";
-import { StyleSheet, View, ViewStyle } from "react-native";
+import { StyleProp, ViewStyle } from "react-native";
 
 type GlassBackgroundProps = {
   children: ReactNode;
-  style?: ViewStyle;
+  overlayOpacity?: number;
+  style?: StyleProp<ViewStyle>;
 };
 
-export function GlassBackground({ children, style }: GlassBackgroundProps) {
+export function GlassBackground({
+  children,
+  overlayOpacity,
+  style,
+}: GlassBackgroundProps) {
   return (
-    <View style={[styles.container, style]}>
-      {/* Subtle monochrome atmospheric highlights for glass depth */}
-      <View pointerEvents="none" style={styles.topHighlight} />
-      <View pointerEvents="none" style={styles.bottomHighlight} />
+    <CinematicBackground overlayOpacity={overlayOpacity} style={style}>
       {children}
-    </View>
+    </CinematicBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.backgroundPrimary,
-  },
-  topHighlight: {
-    position: "absolute",
-    top: -120,
-    right: -90,
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  bottomHighlight: {
-    position: "absolute",
-    bottom: -140,
-    left: -100,
-    width: 340,
-    height: 340,
-    borderRadius: 170,
-    backgroundColor: "rgba(255,255,255,0.025)",
-  },
-});
-

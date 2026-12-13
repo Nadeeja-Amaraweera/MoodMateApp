@@ -1,6 +1,7 @@
 import FeelingsInput from "@/components/mood/FeelingsInput";
 import GetRecommendationsButton from "@/components/mood/GetRecommendationsButton";
 import MoodSelector from "@/components/mood/MoodSelector";
+import PosterGridCard from "@/components/recommendation/PosterGridCard";
 import {
   GlassBackground,
   GlassButton,
@@ -8,20 +9,30 @@ import {
   GlassHeader,
   GlassIconButton,
   GlassModal,
+  GlassSkeleton,
 } from "@/components/ui";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { FavouriteMovie } from "@/features/favourites/favoritesTypes";
 import { validateFeelings } from "@/features/mood/feelingsValidation";
 import { MOODS } from "@/features/mood/moodData";
 import { MoodId } from "@/features/mood/moodTypes";
 import { analyzeMood } from "@/features/recommendation/analyzeMood";
 import { mapGenresToIds } from "@/services/api/genreMapper";
-import { discoverMoreMoviesByGenres } from "@/services/api/tmdbService";
-import { colors, spacing, typography } from "@/theme";
-import { router } from "expo-router";
-import { UserRound } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import {
+  discoverMoreMoviesByGenres,
+  getNowPlatingMovies,
+  TmdbMovie,
+} from "@/services/api/tmdbService";
+import { getFavourites } from "@/services/firebase/firestoreService";
+import { colors, radius, spacing, typography } from "@/theme";
+import { router, useFocusEffect } from "expo-router";
+import { ChevronRight, UserRound } from "lucide-react-native";
+import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -39,6 +50,7 @@ type ModalAlertState = {
 };
 
 export default function HomeScreen() {
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
 
@@ -52,13 +64,53 @@ export default function HomeScreen() {
     message: "",
   });
 
+  const [recentMovies, setRecentMovies] = useState<TmdbMovie[]>([]);
+  const [loadingRecent, setLoadingRecent] = useState(true);
+  const [recentError, setRecentError] = useState(false);
+  const [favourites, setFavourites] = useState<FavouriteMovie[]>([]);
+
   const moodsValid = selectedMoods.length > 0;
   const feelingsValid = validateFeelings(feelings).valid;
   const canSubmit = moodsValid && feelingsValid;
 
+  const displayName = user?.email ? user.email.split("@")[0] : null;
+  const headerTitle = displayName ? `Hi, ${displayName}` : "MoodMate";
+
   const showGlassAlert = (title: string, message: string) => {
     setAlertState({ visible: true, title, message });
   };
+
+  const loadRecent = useCallback(async () => {
+    setLoadingRecent(true);
+    setRecentError(false);
+    try {
+      const data = await getNowPlatingMovies();
+      setRecentMovies(data.slice(0, 10));
+    } catch {
+      setRecentError(true);
+    } finally {
+      setLoadingRecent(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRecent();
+  }, [loadRecent]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      let cancelled = false;
+      getFavourites(user.uid)
+        .then((data) => {
+          if (!cancelled) setFavourites(data);
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, [user])
+  );
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -99,6 +151,8 @@ export default function HomeScreen() {
           params: {
             analysis: JSON.stringify(result.data),
             movies: JSON.stringify(movies),
+            selectedMoods: JSON.stringify(moodLabels),
+            feelings: feelings.trim(),
           },
         });
       } else {
@@ -138,8 +192,8 @@ export default function HomeScreen() {
   return (
     <GlassBackground>
       <GlassHeader
-        title="MoodMate"
-        subtitle="Let's find the perfect film for your mood."
+        title={headerTitle}
+        subtitle="Discover something that matches your mood."
         scrollY={scrollY}
         rightAction={
           <GlassIconButton
@@ -197,6 +251,114 @@ export default function HomeScreen() {
               onPress={onSubmit}
             />
           </View>
+
+          {/* Recently Released / In Theatres */}
+          <View style={styles.sectionBlock}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Recently Released</Text>
+              <Pressable
+                onPress={() => router.navigate("/(tabs)/explore")}
+                hitSlop={8}
+                style={styles.seeAllBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.seeAllText}>Explore</Text>
+                <ChevronRight size={14} color={colors.textSecondary} />
+              </Pressable>
+            </View>
+
+            {loadingRecent ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontalList}
+              >
+                <GlassSkeleton width={144} height={240} borderRadius={radius.lg} />
+                <GlassSkeleton width={144} height={240} borderRadius={radius.lg} />
+                <GlassSkeleton width={144} height={240} borderRadius={radius.lg} />
+              </ScrollView>
+            ) : recentError ? (
+              <GlassCard intensity="subtle" padding={16}>
+                <Text style={styles.emptyText}>
+                  Couldn&apos;t load recent releases right now.
+                </Text>
+                <GlassButton
+                  title="Retry"
+                  onPress={loadRecent}
+                  variant="glass"
+                  style={styles.retryBtn}
+                />
+              </GlassCard>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontalList}
+              >
+                {recentMovies.map((movie, index) => (
+                  <View key={movie.id} style={styles.horizontalItem}>
+                    <PosterGridCard
+                      id={movie.id}
+                      title={movie.title}
+                      posterPath={movie.poster_path}
+                      releaseDate={movie.release_date}
+                      voteAverage={movie.vote_average}
+                      index={index}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/movie/[id]",
+                          params: { id: String(movie.id) },
+                        })
+                      }
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+
+          {/* Your Favourite Movies */}
+          {favourites.length > 0 ? (
+            <View style={styles.sectionBlock}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Your Favourite Movies</Text>
+                <Pressable
+                  onPress={() => router.navigate("/(tabs)/profile")}
+                  hitSlop={8}
+                  style={styles.seeAllBtn}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.seeAllText}>View all</Text>
+                  <ChevronRight size={14} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontalList}
+              >
+                {favourites.slice(0, 10).map((fav, index) => (
+                  <View key={fav.movieId} style={styles.horizontalItem}>
+                    <PosterGridCard
+                      id={fav.movieId}
+                      title={fav.title}
+                      posterPath={fav.posterPath}
+                      releaseDate={fav.releaseDate}
+                      voteAverage={fav.voteAverage}
+                      index={index}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/movie/[id]",
+                          params: { id: String(fav.movieId) },
+                        })
+                      }
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
         </Animated.ScrollView>
       </KeyboardAvoidingView>
 
@@ -231,6 +393,43 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   ctaWrap: {
-    marginTop: 4,
+    marginTop: 2,
+  },
+  sectionBlock: {
+    marginTop: 8,
+    gap: 12,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    ...typography.sectionTitle,
+  },
+  seeAllBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+  seeAllText: {
+    ...typography.secondary,
+    fontWeight: "600",
+  },
+  horizontalList: {
+    gap: 12,
+    paddingRight: 4,
+  },
+  horizontalItem: {
+    width: 146,
+  },
+  emptyText: {
+    ...typography.secondary,
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  retryBtn: {
+    alignSelf: "center",
+    minWidth: 120,
   },
 });

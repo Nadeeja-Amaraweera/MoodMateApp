@@ -1,4 +1,4 @@
-import FavouriteButton from "@/components/recommendation/FavoriteButton";
+import PosterGridCard from "@/components/recommendation/PosterGridCard";
 import {
   GlassBackground,
   GlassButton,
@@ -11,16 +11,15 @@ import {
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useAuthActions } from "@/features/auth/useAuth";
 import { FavouriteMovie } from "@/features/favourites/favoritesTypes";
-import { getPosterUrl } from "@/services/api/tmdbService";
 import {
   getFavourites,
   removeFavourite,
 } from "@/services/firebase/firestoreService";
 import { colors, radius, spacing, typography } from "@/theme";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Film, LogOut, Star, UserRound } from "lucide-react-native";
+import { ChevronRight, Lock, LogOut, Mail, ShieldCheck, UserRound } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedScrollHandler,
   useSharedValue,
@@ -90,15 +89,20 @@ export default function ProfileScreen() {
 
   if (!user) return null;
 
+  const displayName = user.displayName || user.email?.split("@")[0] || "Movie Lover";
+
   const profileHeader = (
     <View style={styles.headerContent}>
+      {/* Profile Info Card */}
       <GlassCard intensity="strong" padding={18} animateOnMount>
         <View style={styles.profileRow}>
           <View style={styles.avatarRing}>
             <UserRound size={24} color={colors.white} strokeWidth={1.8} />
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.accountLabel}>Signed in as</Text>
+            <Text style={styles.displayName} numberOfLines={1}>
+              {displayName}
+            </Text>
             <Text style={styles.emailText} numberOfLines={1}>
               {user.email}
             </Text>
@@ -108,21 +112,65 @@ export default function ProfileScreen() {
             <Text style={styles.countLabel}>Saved</Text>
           </View>
         </View>
+      </GlassCard>
 
-        <View style={styles.divider} />
+      {/* Account Details */}
+      <GlassCard
+        intensity="default"
+        padding={16}
+        animateOnMount
+        entranceDelay={60}
+        style={styles.accountCard}
+      >
+        <Text style={styles.cardTitle}>Account Details</Text>
 
-        <GlassButton
-          title="Log out"
-          onPress={() => setLogoutModalVisible(true)}
-          variant="glass"
-          leftIcon={<LogOut size={16} color={colors.white} strokeWidth={1.9} />}
-        />
+        <View style={styles.infoRow}>
+          <Mail size={15} color={colors.textSecondary} strokeWidth={1.8} />
+          <Text style={styles.infoLabel}>Email</Text>
+          <Text style={styles.infoValue} numberOfLines={1}>
+            {user.email}
+          </Text>
+        </View>
+
+        <View style={styles.rowDivider} />
+
+        <View style={styles.infoRow}>
+          <ShieldCheck size={15} color={colors.textSecondary} strokeWidth={1.8} />
+          <Text style={styles.infoLabel}>Status</Text>
+          <Text style={styles.infoValue}>
+            {user.emailVerified ? "Verified" : "Active Account"}
+          </Text>
+        </View>
+
+        <View style={styles.rowDivider} />
+
+        <Pressable
+          onPress={() => router.push("/(tabs)/change-password")}
+          accessibilityRole="button"
+          accessibilityLabel="Change Password"
+          style={styles.settingsRow}
+        >
+          <Lock size={15} color={colors.white} strokeWidth={1.8} />
+          <Text style={styles.settingsLabel}>Change Password</Text>
+          <ChevronRight size={16} color={colors.textSecondary} />
+        </Pressable>
+
+        <View style={styles.signOutWrap}>
+          <GlassButton
+            title="Sign Out"
+            onPress={() => setLogoutModalVisible(true)}
+            variant="glass"
+            leftIcon={<LogOut size={16} color={colors.white} strokeWidth={1.9} />}
+          />
+        </View>
       </GlassCard>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Favorites</Text>
+        <Text style={styles.sectionTitle}>Favourite Movies</Text>
         <Text style={styles.sectionSubtitle}>
-          Movies you saved for later
+          {favorites.length === 0
+            ? "Movies you save will appear here"
+            : `${favorites.length} saved film${favorites.length === 1 ? "" : "s"}`}
         </Text>
       </View>
     </View>
@@ -132,24 +180,24 @@ export default function ProfileScreen() {
     <GlassBackground>
       <GlassHeader
         title="Profile"
-        subtitle="Account & saved films"
+        subtitle="Account & saved collection"
         scrollY={scrollY}
         rightAction={
           <GlassIconButton
             icon={<LogOut size={18} color={colors.white} strokeWidth={1.9} />}
             onPress={() => setLogoutModalVisible(true)}
-            accessibilityLabel="Log out"
+            accessibilityLabel="Sign out"
             size={40}
           />
         }
       />
 
       {loading ? (
-        <View style={styles.loadingWrap}>
+        <View style={styles.flex}>
           {profileHeader}
-          <View style={styles.skeletonList}>
-            <GlassSkeleton height={112} borderRadius={radius.lg} />
-            <GlassSkeleton height={112} borderRadius={radius.lg} />
+          <View style={styles.skeletonGrid}>
+            <GlassSkeleton width="48%" height={240} borderRadius={radius.lg} />
+            <GlassSkeleton width="48%" height={240} borderRadius={radius.lg} />
           </View>
         </View>
       ) : error ? (
@@ -169,81 +217,45 @@ export default function ProfileScreen() {
         <Animated.FlatList
           style={styles.flex}
           data={favorites}
+          numColumns={2}
           keyExtractor={(item) => String(item.movieId)}
+          columnWrapperStyle={styles.gridRow}
           ListHeaderComponent={profileHeader}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
-              <GlassCard intensity="subtle" padding={24}>
-                <Text style={styles.emptyTitle}>No favorites yet</Text>
+              <GlassCard intensity="subtle" padding={22}>
+                <Text style={styles.emptyTitle}>No favourites yet</Text>
                 <Text style={styles.emptyText}>
-                  Tap the heart icon on any movie to save it to your collection.
+                  Explore movies and tap the heart icon to build your collection.
                 </Text>
+                <GlassButton
+                  title="Explore Movies"
+                  onPress={() => router.navigate("/(tabs)/explore")}
+                  variant="glass"
+                  style={styles.exploreBtn}
+                />
               </GlassCard>
             </View>
           }
-          renderItem={({ item, index }) => {
-            const poster = getPosterUrl(item.posterPath);
-            return (
-              <View style={styles.itemWrap}>
-                <Pressable
-                  onPress={() =>
-                    router.push({
-                      pathname: "/movie/[id]",
-                      params: { id: String(item.movieId) },
-                    })
-                  }
-                >
-                  <GlassCard
-                    intensity="default"
-                    padding={12}
-                    animateOnMount
-                    entranceDelay={Math.min(index, 5) * 40}
-                  >
-                    <View style={styles.favRow}>
-                      {poster ? (
-                        <Image
-                          source={{ uri: poster }}
-                          style={styles.poster}
-                          resizeMode="cover"
-                        />
-                      ) : (
-                        <View style={[styles.poster, styles.posterFallback]}>
-                          <Film size={18} color={colors.textMuted} />
-                        </View>
-                      )}
-
-                      <View style={styles.favInfo}>
-                        <Text style={styles.favTitle} numberOfLines={2}>
-                          {item.title}
-                        </Text>
-                        <View style={styles.favMetaRow}>
-                          <Text style={styles.favYear}>
-                            {item.releaseDate?.slice(0, 4) || "—"}
-                          </Text>
-                          <View style={styles.dot} />
-                          <Star
-                            size={11}
-                            color={colors.white}
-                            fill={colors.white}
-                          />
-                          <Text style={styles.favRating}>
-                            {item.voteAverage.toFixed(1)}
-                          </Text>
-                        </View>
-                      </View>
-
-                      <FavouriteButton
-                        isFav
-                        toggling={false}
-                        onPress={() => onRemove(item.movieId)}
-                        size="sm"
-                      />
-                    </View>
-                  </GlassCard>
-                </Pressable>
-              </View>
-            );
-          }}
+          renderItem={({ item, index }) => (
+            <View style={styles.gridItem}>
+              <PosterGridCard
+                id={item.movieId}
+                title={item.title}
+                posterPath={item.posterPath}
+                releaseDate={item.releaseDate}
+                voteAverage={item.voteAverage}
+                index={index}
+                onRemoveFavourite={() => onRemove(item.movieId)}
+                onPress={() =>
+                  router.push({
+                    pathname: "/movie/[id]",
+                    params: { id: String(item.movieId) },
+                  })
+                }
+              />
+            </View>
+          )}
           onScroll={onScroll}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
@@ -256,7 +268,7 @@ export default function ProfileScreen() {
       <GlassModal
         visible={logoutModalVisible}
         onClose={() => setLogoutModalVisible(false)}
-        title="Log out"
+        title="Sign out"
         subtitle="Are you sure you want to sign out of MoodMate?"
       >
         <View style={styles.modalActions}>
@@ -267,7 +279,7 @@ export default function ProfileScreen() {
             style={styles.modalBtn}
           />
           <GlassButton
-            title="Log out"
+            title="Sign out"
             onPress={signOutSubmit}
             variant="primary"
             style={styles.modalBtn}
@@ -291,12 +303,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarRing: {
-    width: 52,
-    height: 52,
+    width: 54,
+    height: 54,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.glassBorderSelected,
-    backgroundColor: colors.glassStrong,
+    backgroundColor: colors.accentIndigoSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -305,11 +317,12 @@ const styles = StyleSheet.create({
     marginLeft: 14,
     marginRight: 10,
   },
-  accountLabel: {
-    ...typography.caption,
+  displayName: {
+    ...typography.cardTitle,
+    fontSize: 18,
   },
   emailText: {
-    ...typography.cardTitle,
+    ...typography.secondary,
     marginTop: 2,
   },
   countBadge: {
@@ -330,14 +343,52 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.textSecondary,
   },
-  divider: {
+  accountCard: {
+    marginTop: 14,
+  },
+  cardTitle: {
+    ...typography.cardTitle,
+    marginBottom: 12,
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 4,
+  },
+  infoLabel: {
+    ...typography.secondary,
+    width: 56,
+  },
+  infoValue: {
+    ...typography.body,
+    fontSize: 14,
+    flex: 1,
+    textAlign: "right",
+  },
+  rowDivider: {
     height: 1,
     backgroundColor: colors.divider,
-    marginVertical: 16,
+    marginVertical: 10,
+  },
+  signOutWrap: {
+    marginTop: 14,
+  },
+  settingsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 6,
+  },
+  settingsLabel: {
+    ...typography.body,
+    fontSize: 14,
+    fontWeight: "600",
+    flex: 1,
   },
   sectionHeader: {
     marginTop: 22,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   sectionTitle: {
     ...typography.sectionTitle,
@@ -346,19 +397,17 @@ const styles = StyleSheet.create({
     ...typography.secondary,
     marginTop: 2,
   },
-  loadingWrap: {
-    flex: 1,
-  },
-  skeletonList: {
+  skeletonGrid: {
     paddingHorizontal: spacing.screenHorizontal,
-    gap: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   centerBox: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 28,
-    gap: 16,
+    gap: 14,
   },
   retryBtn: {
     minWidth: 130,
@@ -375,55 +424,17 @@ const styles = StyleSheet.create({
     ...typography.secondary,
     textAlign: "center",
   },
-  itemWrap: {
+  exploreBtn: {
+    marginTop: 16,
+  },
+  gridRow: {
     paddingHorizontal: spacing.screenHorizontal,
+    gap: 12,
     marginBottom: 12,
   },
-  favRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  poster: {
-    width: 64,
-    height: 94,
-    borderRadius: radius.sm,
-    backgroundColor: colors.backgroundSecondary,
-  },
-  posterFallback: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.glassBorderSubtle,
-  },
-  favInfo: {
+  gridItem: {
     flex: 1,
-    marginLeft: 14,
-    marginRight: 10,
-  },
-  favTitle: {
-    ...typography.cardTitle,
-  },
-  favMetaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 6,
-    gap: 5,
-  },
-  favYear: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  dot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: colors.textMuted,
-    marginHorizontal: 3,
-  },
-  favRating: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: colors.white,
+    maxWidth: "48.5%",
   },
   modalActions: {
     flexDirection: "row",

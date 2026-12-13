@@ -106,9 +106,21 @@ export function GlassTabBar({
         <View pointerEvents="none" style={styles.overlay} />
 
         <View style={styles.row}>
-          {state.routes.map((route, index) => {
-            const { options } = descriptors[route.key];
-            const isFocused = state.index === index;
+          {state.routes
+            .filter((route) => {
+              const opts = descriptors[route.key]?.options as Record<
+                string,
+                unknown
+              >;
+              if (!opts) return true;
+              if (opts.hidden === true || opts.href === null) return false;
+              if (route.name === "change-password") return false;
+              return true;
+            })
+            .map((route) => {
+              const index = state.routes.findIndex((r) => r.key === route.key);
+              const { options } = descriptors[route.key];
+              const isFocused = state.index === index;
 
             const label =
               typeof options.tabBarLabel === "string"

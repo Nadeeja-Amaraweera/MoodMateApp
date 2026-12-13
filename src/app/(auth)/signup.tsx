@@ -1,11 +1,17 @@
+import { CinematicBackground } from "@/components/layout/CinematicBackground";
 import {
-  GlassBackground,
   GlassButton,
   GlassCard,
   GlassInput,
 } from "@/components/ui";
 import { useAuthActions } from "@/features/auth/useAuth";
-import { animationDurations, animationEasing, colors, radius, typography } from "@/theme";
+import {
+  animationDurations,
+  animationEasing,
+  colors,
+  radius,
+  typography,
+} from "@/theme";
 import { useRouter } from "expo-router";
 import { Eye, EyeOff, Film, Lock, Mail } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -79,7 +85,7 @@ export default function SignupScreen() {
   }
 
   return (
-    <GlassBackground>
+    <CinematicBackground overlayOpacity={0.74}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -90,7 +96,7 @@ export default function SignupScreen() {
           contentContainerStyle={[
             styles.scrollContent,
             {
-              paddingTop: Math.max(insets.top + 24, 48),
+              paddingTop: Math.max(insets.top + 28, 52),
               paddingBottom: Math.max(insets.bottom + 24, 32),
             },
           ]}
@@ -99,7 +105,7 @@ export default function SignupScreen() {
             <View style={styles.brandIcon}>
               <Film size={22} color={colors.white} strokeWidth={1.8} />
             </View>
-            <Text style={styles.brandName}>MoodMate</Text>
+            <Text style={styles.brandName}>Mood Mate</Text>
             <Text style={styles.title}>Create your account</Text>
             <Text style={styles.subtitle}>
               Sign up to track your moods and discover films that fit.
@@ -222,7 +228,7 @@ export default function SignupScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </GlassBackground>
+    </CinematicBackground>
   );
 }
 
@@ -233,7 +239,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     maxWidth: 460,
     width: "100%",
     alignSelf: "center",
@@ -247,14 +253,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: colors.glassStrong,
+    backgroundColor: colors.accentIndigoSoft,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
   brandName: {
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "700",
     letterSpacing: 1.2,
     color: colors.textSecondary,
     marginBottom: 6,

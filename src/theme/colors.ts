@@ -4,18 +4,21 @@ export const colors = {
   backgroundSecondary: "#101010",
   backgroundTertiary: "#181818",
 
-  glassSubtle: "rgba(255,255,255,0.03)",
-  glassBackground: "rgba(255,255,255,0.05)",
-  glassStrong: "rgba(255,255,255,0.10)",
+  glassSubtle: "rgba(16,16,20,0.52)",
+  glassBackground: "rgba(16,16,20,0.68)",
+  glassStrong: "rgba(22,22,28,0.78)",
   glassElevated: "rgba(255,255,255,0.14)",
 
-  glassBorderSubtle: "rgba(255,255,255,0.09)",
+  glassBorderSubtle: "rgba(255,255,255,0.10)",
   glassBorder: "rgba(255,255,255,0.15)",
-  glassBorderSelected: "rgba(255,255,255,0.35)",
+  glassBorderSelected: "rgba(129,140,248,0.55)",
+
+  accentIndigo: "#6366F1",
+  accentIndigoSoft: "rgba(99,102,241,0.18)",
 
   textPrimary: "#FFFFFF",
-  textSecondary: "#A3A3A3",
-  textMuted: "#666666",
+  textSecondary: "#BDBDBD",
+  textMuted: "#737373",
   textInverse: "#050505",
 
   divider: "rgba(255,255,255,0.10)",

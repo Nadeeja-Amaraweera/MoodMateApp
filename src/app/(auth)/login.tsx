@@ -1,17 +1,21 @@
+import { CinematicBackground } from "@/components/layout/CinematicBackground";
 import {
-  GlassBackground,
   GlassButton,
   GlassCard,
   GlassInput,
 } from "@/components/ui";
 import { useAuthActions } from "@/features/auth/useAuth";
-import { signInWithGoogle } from '@/services/firebase/googleAuth';
-import { animationDurations, animationEasing, colors, radius, typography } from "@/theme";
+import {
+  animationDurations,
+  animationEasing,
+  colors,
+  radius,
+  typography,
+} from "@/theme";
 import { useRouter } from "expo-router";
 import { Eye, EyeOff, Film, Lock, Mail } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -37,12 +41,11 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
 
   const headerOpacity = useSharedValue(reducedMotion ? 1 : 0);
-  const headerY = useSharedValue(reducedMotion ? 0 : 12);
+  const headerY = useSharedValue(reducedMotion ? 0 : 14);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -67,30 +70,12 @@ export default function LoginScreen() {
     if (ok) router.replace("/(tabs)");
   }
 
-  async function onGoogleSignIn() {
-    if (googleLoading) return;
-    setGoogleLoading(true);
-    try {
-      await signInWithGoogle();
-      router.replace("/(tabs)");
-    } catch (e: any) {
-      // User cancelled the Google popup — do not show an error
-      if (e?.code === "SIGN_IN_CANCELLED" || e?.code === "-5") return;
-      Alert.alert(
-        "Google sign-in failed",
-        e?.message ?? "Something went wrong. Please try again."
-      );
-    } finally {
-      setGoogleLoading(false);
-    }
-  }
-
   function goSignUpForm() {
     router.replace("/(auth)/signup");
   }
 
   return (
-    <GlassBackground>
+    <CinematicBackground overlayOpacity={0.72}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
@@ -101,19 +86,18 @@ export default function LoginScreen() {
           contentContainerStyle={[
             styles.scrollContent,
             {
-              paddingTop: Math.max(insets.top + 24, 48),
-              paddingBottom: Math.max(insets.bottom + 24, 32),
+              paddingTop: Math.max(insets.top + 36, 64),
+              paddingBottom: Math.max(insets.bottom + 28, 36),
             },
           ]}
         >
-          <Animated.View style={[styles.brandBlock, headerAnimStyle]}>
-            <View style={styles.brandIcon}>
+          <Animated.View style={[styles.heroBlock, headerAnimStyle]}>
+            <View style={styles.brandBadge}>
               <Film size={22} color={colors.white} strokeWidth={1.8} />
             </View>
-            <Text style={styles.brandName}>MoodMate</Text>
-            <Text style={styles.title}>Welcome back</Text>
-            <Text style={styles.subtitle}>
-              Sign in to match your mood with cinema.
+            <Text style={styles.heroTitle}>Mood Mate</Text>
+            <Text style={styles.heroSubtitle}>
+              Discover movies that match your mood.
             </Text>
           </Animated.View>
 
@@ -124,6 +108,8 @@ export default function LoginScreen() {
             entranceDelay={80}
             style={styles.card}
           >
+            <Text style={styles.cardHeading}>Welcome back</Text>
+
             <View style={styles.form}>
               <GlassInput
                 label="Email"
@@ -186,21 +172,6 @@ export default function LoginScreen() {
                 variant="primary"
                 style={styles.submitBtn}
               />
-
-              <View style={styles.dividerRow}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>or</Text>
-                <View style={styles.dividerLine} />
-              </View>
-
-              <GlassButton
-                title="Continue with Google"
-                onPress={onGoogleSignIn}
-                loading={googleLoading}
-                disabled={googleLoading || loading}
-                variant="glass"
-                style={styles.submitBtn}
-              />
             </View>
           </GlassCard>
 
@@ -212,7 +183,7 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </GlassBackground>
+    </CinematicBackground>
   );
 }
 
@@ -223,42 +194,48 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     maxWidth: 460,
     width: "100%",
     alignSelf: "center",
   },
-  brandBlock: {
-    marginBottom: 26,
+  heroBlock: {
+    alignItems: "center",
+    marginBottom: 34,
   },
-  brandIcon: {
+  brandBadge: {
     width: 48,
     height: 48,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: colors.glassStrong,
+    backgroundColor: colors.accentIndigoSoft,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
-  brandName: {
-    fontSize: 13,
-    fontWeight: "600",
-    letterSpacing: 1.2,
-    color: colors.textSecondary,
-    marginBottom: 6,
+  heroTitle: {
+    fontSize: 42,
+    fontWeight: "800",
+    lineHeight: 48,
+    letterSpacing: 1.4,
+    color: colors.white,
+    textAlign: "center",
   },
-  title: {
-    ...typography.screenTitle,
-  },
-  subtitle: {
-    ...typography.body,
+  heroSubtitle: {
+    marginTop: 10,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.textSecondary,
-    marginTop: 6,
+    textAlign: "center",
+    maxWidth: 280,
   },
   card: {
     width: "100%",
+  },
+  cardHeading: {
+    ...typography.sectionTitle,
+    marginBottom: 18,
   },
   form: {
     gap: 16,
@@ -277,28 +254,13 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   submitBtn: {
-    marginTop: 4,
-  },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.divider,
-  },
-  dividerText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    fontWeight: "500",
+    marginTop: 6,
   },
   footerRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 24,
+    marginTop: 26,
   },
   footerText: {
     ...typography.secondary,

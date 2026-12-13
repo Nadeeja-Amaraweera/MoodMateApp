@@ -1,5 +1,4 @@
 import { GlassTabBar } from "@/components/ui";
-import { colors } from "@/theme";
 import { Tabs } from "expo-router";
 import { Compass, House, UserRound } from "lucide-react-native";
 
@@ -10,7 +9,7 @@ export default function TabsLayout() {
       detachInactiveScreens={false}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.backgroundPrimary },
+        sceneStyle: { backgroundColor: "transparent" },
       }}
     >
       <Tabs.Screen
@@ -38,6 +37,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <UserRound color={color} size={size} strokeWidth={1.9} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="change-password"
+        options={{
+          title: "Change Password",
+          href: null,
         }}
       />
     </Tabs>
