@@ -5,11 +5,13 @@ import {
   GlassInput,
 } from "@/components/ui";
 import { useAuthActions } from "@/features/auth/useAuth";
+import { signInWithGoogle } from '@/services/firebase/googleAuth';
 import { animationDurations, animationEasing, colors, radius, typography } from "@/theme";
 import { useRouter } from "expo-router";
 import { Eye, EyeOff, Film, Lock, Mail } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -35,6 +37,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const canSubmit = email.trim().length > 0 && password.length > 0 && !loading;
 
@@ -62,6 +65,24 @@ export default function LoginScreen() {
     if (!canSubmit) return;
     const ok = await signIn(email, password);
     if (ok) router.replace("/(tabs)");
+  }
+
+  async function onGoogleSignIn() {
+    if (googleLoading) return;
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      router.replace("/(tabs)");
+    } catch (e: any) {
+      // User cancelled the Google popup — do not show an error
+      if (e?.code === "SIGN_IN_CANCELLED" || e?.code === "-5") return;
+      Alert.alert(
+        "Google sign-in failed",
+        e?.message ?? "Something went wrong. Please try again."
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
   }
 
   function goSignUpForm() {
@@ -165,6 +186,21 @@ export default function LoginScreen() {
                 variant="primary"
                 style={styles.submitBtn}
               />
+
+              <View style={styles.dividerRow}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <GlassButton
+                title="Continue with Google"
+                onPress={onGoogleSignIn}
+                loading={googleLoading}
+                disabled={googleLoading || loading}
+                variant="glass"
+                style={styles.submitBtn}
+              />
             </View>
           </GlassCard>
 
@@ -242,6 +278,21 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: 4,
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.divider,
+  },
+  dividerText: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    fontWeight: "500",
   },
   footerRow: {
     flexDirection: "row",
